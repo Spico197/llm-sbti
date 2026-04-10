@@ -1,0 +1,12 @@
+[project]
+name = "llm-sbti"
+version = "0.1.0"
+description = "Local SBTI evaluator for sbti.how and OpenRouter models."
+requires-python = ">=3.10"
+dependencies = [
+  "python-dotenv>=1.0",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,107 @@
+{
+  "models": [
+    {
+      "label": "gemini 3.1 pro preview",
+      "id": "gemini-3.1-pro-preview",
+      "platform": "aihubmix",
+      "provider": "google",
+      "name": "gemini 3.1 pro preview"
+    },
+    {
+      "label": "gpt-5.4 xhigh",
+      "id": "gpt-5.4",
+      "platform": "aihubmix",
+      "provider": "openai",
+      "token_field": "max_completion_tokens"
+    },
+    {
+      "label": "opus-4.6 max",
+      "id": "claude-opus-4-6",
+      "platform": "aihubmix",
+      "provider": "anthropic",
+      "name": "claude opus 4.6"
+    },
+    {
+      "label": "glm-5.1",
+      "id": "z-ai/glm-5.1",
+      "platform": "openrouter",
+      "provider": "z-ai",
+      "request_overrides": {
+        "max_tokens": 4096
+      }
+    },
+    {
+      "label": "qwen3.6 plus",
+      "id": "qwen/qwen3.6-plus",
+      "platform": "openrouter",
+      "provider": "qwen"
+    },
+    {
+      "label": "minimax m2.7",
+      "id": "minimax/minimax-m2.7",
+      "platform": "openrouter",
+      "provider": "minimax",
+      "request_overrides": {
+        "max_tokens": 4096
+      }
+    },
+    {
+      "label": "grok 4.2 0309 v2",
+      "id": "x-ai/grok-4.20",
+      "platform": "openrouter",
+      "provider": "x-ai",
+      "note": "Mapped to the closest current OpenRouter live model ID on 2026-04-10."
+    },
+    {
+      "label": "mimo-v2-pro",
+      "id": "xiaomi/mimo-v2-pro",
+      "platform": "openrouter",
+      "provider": "xiaomi",
+      "request_overrides": {
+        "max_tokens": 4096
+      }
+    },
+    {
+      "label": "kimi k2.5",
+      "id": "moonshotai/kimi-k2.5",
+      "platform": "openrouter",
+      "provider": "moonshotai"
+    },
+    {
+      "label": "deepseek v3.2",
+      "id": "deepseek/deepseek-v3.2",
+      "platform": "openrouter",
+      "provider": "deepseek"
+    },
+    {
+      "label": "step 3.5 flash",
+      "id": "stepfun/step-3.5-flash",
+      "platform": "openrouter",
+      "provider": "stepfun"
+    },
+    {
+      "label": "seed 2.0 pro",
+      "id": "doubao-seed-2-0-pro-260215",
+      "platform": "aihubmix",
+      "provider": "doubao"
+    },
+    {
+      "label": "intern-s1-pro",
+      "id": "intern-s1-pro",
+      "platform": "intern-ai",
+      "provider": "sh-ailab"
+    },
+    {
+      "label": "intern-s1",
+      "id": "intern-s1",
+      "platform": "intern-ai",
+      "provider": "sh-ailab"
+    },
+    {
+      "label": "intern-s1-mini",
+      "id": "intern-s1-mini",
+      "platform": "intern-ai",
+      "provider": "sh-ailab"
+    }
+  ]
+}
