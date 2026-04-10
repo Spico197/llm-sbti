@@ -158,8 +158,8 @@ a {
 
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .kicker,
@@ -245,15 +245,9 @@ a {
 
 .poster-badge {
   min-height: 150px;
-  border-radius: 20px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #fff7ef;
-  background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.24), transparent 32%),
-    linear-gradient(140deg, #4b3c34 0%, #9c4119 45%, #d37638 100%);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(19, 78, 68, 0.08);
+  overflow: hidden;
 }
 
 .poster-image {
@@ -261,20 +255,7 @@ a {
   height: 170px;
   object-fit: cover;
   object-position: center;
-  border-radius: 14px;
   display: block;
-  background: rgba(255, 247, 239, 0.32);
-}
-
-.poster-badge strong {
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-}
-
-.poster-badge span {
-  font-size: 0.9rem;
-  opacity: 0.92;
 }
 
 .model-name {

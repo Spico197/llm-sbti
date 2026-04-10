@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +20,11 @@ FENCED_JSON_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+DISPLAY_NAME_OVERRIDES = {
+    "gpt-5.4": "gpt-5.4",
+    "claude-opus-4-6": "opus-4.6",
+    "x-ai/grok-4.20": "grok-4.20",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,6 +89,49 @@ def extract_final_json_text(raw_response: str, answers: dict[str, int]) -> str:
         except json.JSONDecodeError:
             return body
     return json.dumps(answers, ensure_ascii=False, indent=2, sort_keys=False)
+
+
+def extract_reasoning_text(raw_payload: dict[str, Any] | None) -> str:
+    if not isinstance(raw_payload, dict):
+        return ""
+
+    choices = raw_payload.get("choices")
+    if not isinstance(choices, list) or not choices:
+        return ""
+
+    message = choices[0].get("message")
+    if not isinstance(message, dict):
+        return ""
+
+    parts: list[str] = []
+
+    for key in ("reasoning_content", "reasoning"):
+        value = message.get(key)
+        if isinstance(value, str) and value.strip():
+            parts.append(value.strip())
+
+    details = message.get("reasoning_details")
+    if isinstance(details, list):
+        for item in details:
+            if not isinstance(item, dict):
+                continue
+            text = item.get("text")
+            if isinstance(text, str) and text.strip():
+                parts.append(text.strip())
+    elif isinstance(details, dict):
+        text = details.get("text")
+        if isinstance(text, str) and text.strip():
+            parts.append(text.strip())
+
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for part in parts:
+        if part in seen:
+            continue
+        seen.add(part)
+        deduped.append(part)
+
+    return "\n\n".join(deduped)
 
 
 def build_answers_review(
@@ -170,7 +217,10 @@ def build_payload(
     for row in rows:
         final_type = row["final_type"]
         type_meta = type_library[final_type["code"]]
-        model_name = row.get("model_name") or row["model_id"]
+        model_name = DISPLAY_NAME_OVERRIDES.get(
+            row["model_id"],
+            row.get("model_name") or row["model_id"],
+        )
         answers = {key: int(value) for key, value in row["answers"].items()}
         models.append(
             {
@@ -197,6 +247,7 @@ def build_payload(
                     answers=answers,
                     snapshot=snapshot,
                 ),
+                "reasoning_text": extract_reasoning_text(row.get("raw_payload")),
                 "final_json_text": extract_final_json_text(
                     row.get("raw_response", ""),
                     answers,
@@ -207,8 +258,6 @@ def build_payload(
 
     models.sort(key=lambda item: (item["model_name"].lower(), item["model_id"].lower()))
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source_file": str(source_path),
         "prompt": {
             "messages": messages,
         },

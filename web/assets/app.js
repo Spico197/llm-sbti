@@ -92,23 +92,14 @@ function renderHome(data) {
   return `
     <section class="hero-panel home-hero">
       <div>
-        <span class="kicker">Static GitHub Pages Showcase</span>
-        <h1 class="hero-title">LLM personalities, rendered like a result page.</h1>
+        <span class="kicker">GitHub Pages 静态结果展</span>
+        <h1 class="hero-title">大模型人格测试雷霆版</h1>
         <p class="hero-copy">
-          This archive turns one evaluation run into a browsable result site. Each card opens a model-specific
-          page with the final SBTI result, selected options, input prompt, and the model's full raw output.
+          这里把一次模型评测结果做成了可浏览的结果页。每张卡片都对应一个模型，
+          点进去可以看到它的最终人格、原始输入 prompt、选项回放，以及完整输出。
         </p>
-      </div>
-      <div class="hero-sidebar">
-        <div class="detail-card">
-          <div class="section-head">
-            <h2 class="section-title">Dataset Snapshot</h2>
-          </div>
-          <div class="stat-row">
-            <span class="badge-pill">${data.models.length} successful models</span>
-            <span class="badge-pill">${escapeHtml(data.source_file)}</span>
-          </div>
-          <p class="prose">Generated at ${escapeHtml(data.generated_at)}.</p>
+        <div class="stat-row">
+          <span class="badge-pill">当前收录 ${data.models.length} 个模型结果</span>
         </div>
       </div>
     </section>
@@ -195,8 +186,8 @@ function renderDetail(data, slug) {
     setDocumentTitle("Not Found");
     return `
       <section class="error-panel">
-        <p>Model not found for slug <code>${escapeHtml(slug)}</code>.</p>
-        <p><a class="back-link" href="#/">Return to all models</a></p>
+        <p>没有找到对应的模型页面：<code>${escapeHtml(slug)}</code></p>
+        <p><a class="back-link" href="#/">返回模型总览</a></p>
       </section>
     `;
   }
@@ -208,7 +199,7 @@ function renderDetail(data, slug) {
   const typeImage = getTypeImage(model.final_type.code);
 
   return `
-    <a class="back-link" href="#/">← Back to all models</a>
+    <a class="back-link" href="#/">← 返回模型总览</a>
 
     <section class="section-stack">
       <article class="hero-panel">
@@ -258,7 +249,7 @@ function renderDetail(data, slug) {
 
       <article class="detail-card">
         <div class="section-head">
-          <h2 class="section-title">Top 3 Matches</h2>
+          <h2 class="section-title">Top 3 匹配结果</h2>
           <span class="meta-line">best_normal = ${escapeHtml(model.best_normal.code)}（${escapeHtml(model.best_normal.cn)}）</span>
         </div>
         ${renderTop3(model)}
@@ -266,29 +257,49 @@ function renderDetail(data, slug) {
 
       <article class="detail-card">
         <div class="section-head">
-          <h2 class="section-title">Input Prompt</h2>
-          <span class="meta-line">Rendered from the exact prompt messages used in evaluation.</span>
-        </div>
-        ${renderPrompt(data.prompt.messages)}
-      </article>
-
-      <article class="detail-card">
-        <div class="section-head">
-          <h2 class="section-title">Selected Options</h2>
-          <span class="meta-line">${model.answers_review.length} questions including 2 special gates.</span>
+          <h2 class="section-title">选项回放</h2>
+          <span class="meta-line">共 ${model.answers_review.length} 题，包含 2 道特殊题。</span>
         </div>
         ${renderAnswers(model)}
       </article>
 
       <article class="detail-card">
         <div class="section-head">
-          <h2 class="section-title">Model Output</h2>
-          <span class="meta-line">Thought trace and final fenced JSON, kept as-is from the run.</span>
+          <h2 class="section-title">输入 Prompt</h2>
+          <span class="meta-line">这里展示评测时真实发给模型的消息内容。</span>
+        </div>
+        ${renderPrompt(data.prompt.messages)}
+      </article>
+
+      <article class="detail-card">
+        <div class="section-head">
+          <h2 class="section-title">模型输出</h2>
+          <span class="meta-line">保留评测时的原始输出内容。</span>
         </div>
         <div class="output-grid">
+          ${
+            model.reasoning_text
+              ? `
+                <section class="output-card output-tone">
+                  <details class="message-details">
+                    <summary class="message-summary">
+                      <span class="role-chip role-system">reasoning</span>
+                      <span class="meta-line">默认折叠，点击展开推理内容</span>
+                    </summary>
+                    <pre>${escapeHtml(model.reasoning_text)}</pre>
+                  </details>
+                </section>
+              `
+              : ""
+          }
           <section class="output-card output-tone">
-            <span class="role-chip role-assistant">raw response</span>
-            <pre>${escapeHtml(model.raw_response)}</pre>
+            <details class="message-details">
+              <summary class="message-summary">
+                <span class="role-chip role-assistant">raw response</span>
+                <span class="meta-line">默认折叠，点击展开完整输出</span>
+              </summary>
+              <pre>${escapeHtml(model.raw_response)}</pre>
+            </details>
           </section>
         </div>
       </article>
@@ -301,7 +312,7 @@ function render() {
   if (state.error) {
     app.innerHTML = `
       <section class="error-panel">
-        <p>Failed to load <code>model_result.json</code>.</p>
+        <p>加载 <code>model_result.json</code> 失败。</p>
         <p class="meta-line">${escapeHtml(state.error)}</p>
       </section>
     `;
@@ -311,7 +322,7 @@ function render() {
   if (!state.data) {
     app.innerHTML = `
       <section class="loading-panel">
-        <p>Loading model results...</p>
+        <p>正在加载模型结果...</p>
       </section>
     `;
     return;

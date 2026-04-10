@@ -5,7 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_model_result_json import build_payload, extract_final_json_text
+from scripts.build_model_result_json import (
+    build_payload,
+    extract_final_json_text,
+    extract_reasoning_text,
+)
 from sbti_eval.data import load_snapshot
 
 
@@ -29,6 +33,25 @@ class BuildModelResultJsonTests(unittest.TestCase):
         self.assertIn('"q1": 2', result)
         self.assertIn('"q2": 3', result)
         self.assertNotIn('"q1": 3', result)
+
+    def test_extract_reasoning_text_supports_string_and_details(self) -> None:
+        payload = {
+            "choices": [
+                {
+                    "message": {
+                        "reasoning": "high-level reasoning",
+                        "reasoning_details": [
+                            {"type": "reasoning.text", "text": "step one"},
+                            {"type": "reasoning.text", "text": "step two"},
+                        ],
+                    }
+                }
+            ]
+        }
+        text = extract_reasoning_text(payload)
+        self.assertIn("high-level reasoning", text)
+        self.assertIn("step one", text)
+        self.assertIn("step two", text)
 
     def test_build_payload_generates_prompt_and_answers_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -67,6 +90,15 @@ class BuildModelResultJsonTests(unittest.TestCase):
                         "special": False,
                         "drunk_triggered": False,
                         "raw_response": '```json\n{"drink_gate_q1":2}\n```',
+                        "raw_payload": {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "reasoning_content": "demo reasoning",
+                                    }
+                                }
+                            ]
+                        },
                     },
                     ensure_ascii=False,
                 )
@@ -75,7 +107,6 @@ class BuildModelResultJsonTests(unittest.TestCase):
             )
             payload = build_payload(source_path=input_path, snapshot=self.snapshot)
 
-        self.assertEqual(payload["source_file"], str(input_path))
         self.assertEqual(len(payload["prompt"]["messages"]), 1)
         self.assertEqual(payload["prompt"]["messages"][0]["role"], "user")
         self.assertEqual(len(payload["models"]), 1)
@@ -85,6 +116,7 @@ class BuildModelResultJsonTests(unittest.TestCase):
         self.assertEqual(len(model["answers_review"]), 32)
         self.assertEqual(model["answers_review"][0]["id"], "drink_gate_q1")
         self.assertEqual(model["answers_review"][0]["selected_option_label"], "艺术爱好")
+        self.assertEqual(model["reasoning_text"], "demo reasoning")
         self.assertIn('"drink_gate_q1": 2', model["final_json_text"])
 
 

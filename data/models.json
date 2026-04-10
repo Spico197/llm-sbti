@@ -8,14 +8,14 @@
       "name": "gemini 3.1 pro preview"
     },
     {
-      "label": "gpt-5.4 xhigh",
+      "label": "gpt-5.4",
       "id": "gpt-5.4",
       "platform": "aihubmix",
       "provider": "openai",
       "token_field": "max_completion_tokens"
     },
     {
-      "label": "opus-4.6 max",
+      "label": "opus-4.6",
       "id": "claude-opus-4-6",
       "platform": "aihubmix",
       "provider": "anthropic",
@@ -46,7 +46,7 @@
       }
     },
     {
-      "label": "grok 4.2 0309 v2",
+      "label": "grok-4.20",
       "id": "x-ai/grok-4.20",
       "platform": "openrouter",
       "provider": "x-ai",
